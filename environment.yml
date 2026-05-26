@@ -1,0 +1,12 @@
+name: malak
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - pandas
+  - matplotlib
+  - ffmpeg
+  - pip
+  - pip:
+    - wheel

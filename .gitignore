@@ -1,0 +1,80 @@
+### macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Icon must end with two \\\r
+Icon
+
+### Python
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+eggs/
+*.egg-info/
+.eggs/
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+### Conda / Virtualenv
+env/
+venv/
+.env
+ENV/
+env.bak/
+venv.bak/
+conda-meta/
+
+# conda environment lock/override files (keep environment.yml but ignore local caches)
+*.conda
+
+### Editor files
+# VSCode
+.vscode/
+
+# JetBrains
+.idea/
+
+# SublimeText
+*.sublime-workspace
+
+# macOS Finder
+.Spotlight-V100
+.Trashes
+
+### Media / outputs
+# Ignore generated videos and large outputs but keep small sample data
+*.mp4
+*.mov
+*.avi
+
+# Logs
+*.log
+
+# Node
+node_modules/
+
+# System files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
