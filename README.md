@@ -40,7 +40,7 @@ pip install -r requirements.txt
 
 ## Step 1 — Extract frames
 
-```powershell
+
 # Extract all frames at native FPS
 python scripts/extract_frames.py --video videos/input.mp4
 
@@ -49,7 +49,7 @@ python scripts/extract_frames.py --video videos/input.mp4 --target-fps 10
 
 # Extract at 5 FPS, save as PNG
 python scripts/extract_frames.py --video videos/input.mp4 --target-fps 5 --format png
-```
+
 
 Outputs:
 - `frames/frame_000001.jpg` ...
@@ -58,7 +58,7 @@ Outputs:
 
 ## Step 2 — Generate person masks
 
-```powershell
+```pl
 # Default: yolov8n-seg (fastest, good quality)
 python scripts/generate_person_masks.py
 
@@ -83,7 +83,7 @@ Outputs:
 
 ## Step 3 — Build metadata CSV
 
-```powershell
+```
 python scripts/build_metadata.py
 ```
 
@@ -94,7 +94,7 @@ Columns: `frame_id`, `timestamp_sec`, `frame_path`, `mask_path`, `mask_64_path`,
 
 ## Step 4 — Preview the dataset
 
-```powershell
+```pl
 # Show 6 random samples
 python scripts/preview_dataset.py
 
@@ -103,30 +103,6 @@ python scripts/preview_dataset.py --n 12 --only-persons
 
 # Reproducible preview
 python scripts/preview_dataset.py --n 6 --seed 42
-```
-
-## Folder structure
-
-```
-Malak/
-├── videos/          ← put your input.mp4 here
-├── frames/          ← extracted frames
-├── masks/           ← full-res binary masks
-├── masks_64/        ← 64×64 masks (model input size)
-├── overlays/        ← green overlay previews
-├── metadata/
-│   ├── frames.csv
-│   ├── video_info.json
-│   ├── mask_results.json
-│   └── labels.csv   ← final labeled dataset
-├── models/          ← YOLO weights stored here (optional)
-├── scripts/
-│   ├── extract_frames.py
-│   ├── generate_person_masks.py
-│   ├── build_metadata.py
-│   └── preview_dataset.py
-├── requirements.txt
-└── README.md
 ```
 
 ## Model options
