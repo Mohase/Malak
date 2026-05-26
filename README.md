@@ -40,7 +40,7 @@ pip install -r requirements.txt
 
 ## Step 1 — Extract frames
 
-
+```
 # Extract all frames at native FPS
 python scripts/extract_frames.py --video videos/input.mp4
 
@@ -49,7 +49,7 @@ python scripts/extract_frames.py --video videos/input.mp4 --target-fps 10
 
 # Extract at 5 FPS, save as PNG
 python scripts/extract_frames.py --video videos/input.mp4 --target-fps 5 --format png
-
+```
 
 Outputs:
 - `frames/frame_000001.jpg` ...
@@ -94,7 +94,7 @@ Columns: `frame_id`, `timestamp_sec`, `frame_path`, `mask_path`, `mask_64_path`,
 
 ## Step 4 — Preview the dataset
 
-```pl
+```powershell
 # Show 6 random samples
 python scripts/preview_dataset.py
 
@@ -104,6 +104,7 @@ python scripts/preview_dataset.py --n 12 --only-persons
 # Reproducible preview
 python scripts/preview_dataset.py --n 6 --seed 42
 ```
+
 
 ## Model options
 
