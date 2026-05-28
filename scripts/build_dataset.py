@@ -22,8 +22,9 @@ Usage:
 """
 
 import os
-import csv
 import numpy as np
+import pandas as pd
+from concurrent.futures import ThreadPoolExecutor
 from scipy.signal import butter, filtfilt
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -34,7 +35,7 @@ N_SUB = 185
 FS = 88.0
 MAX_GAP_S = 0.1
 WINDOW = 30
-STRIDE = 3
+STRIDE = 1
 
 
 def hampel_filter(data, window_size=5, threshold=3):
@@ -128,11 +129,13 @@ def build_windows(ts, cx, cy, present, csi_filtered):
         if np.max(gaps) > MAX_GAP_S:
             i += STRIDE
             continue
-        X.append(csi_filtered[i:i + WINDOW])
+        w = csi_filtered[i:i + WINDOW].copy()
+        w = (w - w.mean(axis=0)) / (w.std(axis=0) + 1e-8)
+        X.append(w)
         y.append([cx[i + mid], cy[i + mid], float(present[i + mid])])
         t_mid.append(ts[i + mid])
         i += STRIDE
-    return (np.array(X, dtype=np.float32),
+    return (np.array(X, dtype=np.float16),
             np.array(y, dtype=np.float32),
             np.array(t_mid, dtype=np.float64))
 

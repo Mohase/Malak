@@ -123,7 +123,7 @@ def draw_frame(frame, gt_cx, gt_cy, raw_cx, raw_cy, sm_cx, sm_cy, conf, mae):
 
 
 def evaluate_metrics(model, X, y, device):
-    Xt = torch.tensor(X, dtype=torch.float32).to(device)
+    Xt = torch.tensor(X, dtype=torch.float16).to(device).float()
     with torch.no_grad():
         pred = model(Xt).cpu().numpy()
     mask = y[:, 2] > CONF_THRESH

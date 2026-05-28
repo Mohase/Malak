@@ -39,16 +39,15 @@ WINDOW = 30
 class CsiDetector(nn.Module):
     def __init__(self):
         super().__init__()
-        self.net = nn.Sequential(
+        self.conv = nn.Sequential(
             nn.Conv1d(WINDOW, 32, kernel_size=3, padding=1), nn.ReLU(),
             nn.MaxPool1d(2),
             nn.Conv1d(32, 64, kernel_size=3, padding=1), nn.ReLU(),
             nn.MaxPool1d(2),
             nn.Conv1d(64, 128, kernel_size=3, padding=1), nn.ReLU(),
-            nn.AdaptiveAvgPool1d(1),
         )
+        self.lstm = nn.LSTM(input_size=128, hidden_size=128, num_layers=1, batch_first=True)
         self.head = nn.Sequential(
-            nn.Flatten(),
             nn.Linear(128, 64), nn.ReLU(),
             nn.Dropout(0.3),
             nn.Linear(64, 3),
@@ -56,7 +55,10 @@ class CsiDetector(nn.Module):
         )
 
     def forward(self, x):
-        return self.head(self.net(x))
+        x = self.conv(x)           # (batch, 128, L)
+        x = x.permute(0, 2, 1)    # (batch, L, 128)
+        _, (h, _) = self.lstm(x)  # h: (1, batch, 128)
+        return self.head(h.squeeze(0))
 
 
 def loss_fn(pred, target):
@@ -66,8 +68,8 @@ def loss_fn(pred, target):
     mask = true_conf > 0.5
     if mask.sum() > 0:
         pos_loss = (
-            nn.functional.mse_loss(pred[mask, 0], target[mask, 0]) +
-            nn.functional.mse_loss(pred[mask, 1], target[mask, 1])
+            2.0 * nn.functional.mse_loss(pred[mask, 0], target[mask, 0]) +
+            1.0 * nn.functional.mse_loss(pred[mask, 1], target[mask, 1])
         )
     else:
         pos_loss = torch.tensor(0.0, device=pred.device)
@@ -75,7 +77,7 @@ def loss_fn(pred, target):
 
 
 def make_loaders(X, y, train_idx, test_idx):
-    X_t = torch.tensor(X, dtype=torch.float32)
+    X_t = torch.tensor(X, dtype=torch.float16)  # keep float16 in RAM
     y_t = torch.tensor(y, dtype=torch.float32)
     tr = TensorDataset(X_t[train_idx], y_t[train_idx])
     te = TensorDataset(X_t[test_idx], y_t[test_idx])
@@ -95,7 +97,7 @@ def train_eval(X, y, train_idx, test_idx, device, save_path=None):
     for epoch in range(1, EPOCHS + 1):
         model.train()
         for xb, yb in tr_loader:
-            xb, yb = xb.to(device), yb.to(device)
+            xb, yb = xb.to(device).float(), yb.to(device)
             opt.zero_grad()
             loss_fn(model(xb), yb).backward()
             opt.step()
@@ -104,7 +106,7 @@ def train_eval(X, y, train_idx, test_idx, device, save_path=None):
         val_loss = 0.0
         with torch.no_grad():
             for xb, yb in te_loader:
-                xb, yb = xb.to(device), yb.to(device)
+                xb, yb = xb.to(device).float(), yb.to(device)
                 val_loss += loss_fn(model(xb), yb).item() * len(xb)
         val_loss /= len(test_idx)
 
@@ -132,7 +134,7 @@ def train_eval(X, y, train_idx, test_idx, device, save_path=None):
     all_pred, all_true = [], []
     with torch.no_grad():
         for xb, yb in te_loader:
-            all_pred.append(model(xb.to(device)).cpu())
+            all_pred.append(model(xb.to(device).float()).cpu())
             all_true.append(yb)
     pred = torch.cat(all_pred).numpy()
     true = torch.cat(all_true).numpy()

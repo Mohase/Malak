@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push *)",
+      "Bash(awk '{print $2, $10, $11}')",
+      "Bash(kill 9207)",
+      "Bash(awk '{print \"pid=\" $2, \"cpu=\" $3\"%\", \"mem=\" $4\"%\", \"running=\" $10}')",
+      "Bash(awk '{print \"running=\" $10, \"mem=\" $4\"%\"}')"
+    ]
+  }
+}
