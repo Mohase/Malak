@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "malak"
+version = "0.1.0"
+description = "WiFi through-wall data processing utilities"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [ { name = "Mohase" } ]
+dependencies = [
+  "numpy",
+  "pandas",
+  "matplotlib",
+  "scipy",
+  "scikit-learn",
+]
+
+[project.scripts]
+generate-signal = "data_processing.generate_signal:main"
+animate-signal = "data_processing.signal_animation:main"
+
+[project.urls]
+Home = "https://example.com/"
