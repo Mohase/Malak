@@ -311,17 +311,25 @@ def main():
         good = gap <= args.tolerance
         src = order[pick]
 
+        # Carry the bounding box through as well as the centre. With a camera
+        # looking along the room the vertical centre cy barely moves, but the
+        # box height changes strongly with distance, so it is the usable depth
+        # cue. Box keys are optional so older det_*.npz files still load.
+        keys = [k for k in ("cx", "cy", "conf", "x1", "y1", "x2", "y2")
+                if k in det.files]
         lbl = {}
-        for key in ("cx", "cy", "conf"):
+        for key in keys:
             v = det[key][src].astype(np.float32)
             v[~good] = np.nan
             lbl[key] = v
         pres = det["present"][src].copy()
         pres[~good] = False
 
-        out[pre + "cx"] = lbl["cx"]
-        out[pre + "cy"] = lbl["cy"]
-        out[pre + "conf"] = lbl["conf"]
+        for key in keys:
+            out[pre + key] = lbl[key]
+        if "y1" in lbl and "y2" in lbl:
+            out[pre + "box_h"] = (lbl["y2"] - lbl["y1"]).astype(np.float32)
+            out[pre + "box_w"] = (lbl["x2"] - lbl["x1"]).astype(np.float32)
         out[pre + "present"] = pres
         out[pre + "match_gap_s"] = gap.astype(np.float32)
         out[pre + "matched"] = good
