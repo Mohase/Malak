@@ -37,12 +37,29 @@ class DataProblem(Exception):
 
 
 def load(args):
+    # Slim file first: float16 amplitude of the active subcarriers plus (x, y).
+    # ~23 MB instead of ~45 MB, so it travels through git without dragging the
+    # full complex I/Q into the repo history. float16 costs 0.03 on an
+    # amplitude scale of ~29, far under the int8 quantisation step of the raw
+    # I/Q, so nothing measurable is lost.
+    slim = os.path.join(PROC, f"train_{args.session}.npz")
+    if os.path.exists(slim):
+        z = np.load(slim, allow_pickle=True)
+        amp = z["amp"].astype(np.float32); y = z["xy"].astype(np.float32)
+        ok = z["valid"] & np.isfinite(y).all(1)
+        print(f"  slim set: {len(amp)} packets, {amp.shape[1]} subcarriers, "
+              f"{int(ok.sum())} with a valid position ({ok.mean()*100:.1f} %)")
+        print(f"  x {y[ok,0].min():+.2f}..{y[ok,0].max():+.2f} m   "
+              f"y {y[ok,1].min():+.2f}..{y[ok,1].max():+.2f} m")
+        return amp, y, ok
+
     sp = os.path.join(PROC, f"sync_{args.session}.npz")
     xp = os.path.join(PROC, f"{args.session.split('_')[0]}_xy.npz")
     for p in (sp, xp):
         if not os.path.exists(p):
-            raise DataProblem(f"missing {p}. Run detect_video.py, sync_csi_camera.py "
-                              f"and the homography step first.")
+            raise DataProblem(
+                f"missing {p} (and no slim {os.path.basename(slim)}). Run "
+                "detect_video.py, sync_csi_camera.py and the homography step first.")
     s = np.load(sp, allow_pickle=True)
     g = np.load(xp, allow_pickle=True)
     iq = s["iq"]
